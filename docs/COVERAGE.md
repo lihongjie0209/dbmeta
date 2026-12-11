@@ -32,6 +32,7 @@ rather than reading one.
 | Model | Answers | Of | Tested against |
 | --- | --- | --- | --- |
 | `models/postgres` | 69 | 80 | PostgreSQL 9.6 through 19 |
+| `models/kingbase` | 69 | 80 | KingbaseES V008R006C009B0014, Verified on the supplied V8 image in PostgreSQL SQL mode. V9 is unmeasured |
 | `models/mysql` | 33 on MariaDB, 31 on MySQL | 80 | MariaDB 10.6 to 13.0, MySQL 8.4 to 26.7 |
 | `models/sqlite3` | 15 | 80 | both drivers: mattn/go-sqlite3 and modernc.org/sqlite |
 | `models/duckdb` | 23 | 80 | duckdb/duckdb-go, the driver usql uses |
@@ -7483,3 +7484,37 @@ D311 added `dump.QuoteLiteral` and `dump.QuoteIdentifier`. Each was run on a liv
 | CrateDB, SQLite, DuckDB | doubled quote | double quotes | no |
 
 A product with a dump style and no row here answers from that style and was not run.
+
+## KingbaseES
+
+The Verified baseline is KingbaseES V008R006C009B0014 on the supplied V8
+image, in PostgreSQL SQL mode with case sensitive names. V9 is unmeasured.
+The driver is the official gokb source, with module metadata in the pinned
+kbsync mirror. No PostgreSQL driver opens a Kingbase connection.
+
+The model reads pg_catalog compatibility views. Its main version is the
+server_version setting, 12.1 on this server, and its kingbase version key is
+the vendor release. The version gates follow the catalog version.
+Schemas and tables also exclude the vendor system schemas unless asked for.
+Domains cast collation names to text. Grants cast role names to text so that
+PUBLIC keeps its empty name instead of a NULL name value.
+
+The fixture builds tables, keys, indexes, views, a materialized view, a
+sequence, a domain, an enum, routines, a trigger and a partition. The tests
+read every available query through its typed scanner, with and without
+system objects. Replication and external servers have no fixture dependency.
+The generic catalog has no answer for the product specific Oracle objects.
+Raw COPY FROM STDIN is not exposed by gokb. A client can use its typed COPY
+API instead.
+
+The native dump round trip preserves domains, composite types, partitions and
+materialized views. Schema and data can also be restored separately. The
+snapshot omits the built in audit event triggers in sysaudit, because a new
+database already contains them. The supplied image has no citext extension,
+so the dump fixture uses a text domain. Copying rows to and from SQLite also
+passes, including UUID and NULL values.
+
+The privilege parity recording reports fewer settings for an ordinary user.
+The server refuses its subscription catalog and the size of sys_global to
+that user. A grantee cannot read the last value of an owned sequence. The
+conformance fixture reports the same core keys and columns as PostgreSQL.

@@ -27,13 +27,15 @@ func TestAnArrayIsAListOnlyForATargetThatReadsLists(t *testing.T) {
 	t.Parallel()
 	typ := Type{Kind: Array, Elem: &Type{Kind: String}}
 	const text = `{a,"b c","d\"e"}`
-	got, err := Convert(text, typ, typ)
-	if err != nil || got != text {
-		t.Errorf("Convert(%s) = %v, %v, want the text as it is", text, got, err)
-	}
-	got, err = convert(text, typ, true)
-	if want := `["a", "b c", "d\"e"]`; err != nil || got != want {
-		t.Errorf("convert(%s) for a list = %v, %v, want %s", text, got, err, want)
+	for _, value := range []any{text, []byte(text)} {
+		got, err := Convert(value, typ, typ)
+		if err != nil || got != text {
+			t.Errorf("Convert(%v) = %v, %v, want the text as it is", value, got, err)
+		}
+		got, err = convert(value, typ, true)
+		if want := `["a", "b c", "d\"e"]`; err != nil || got != want {
+			t.Errorf("convert(%v) for a list = %v, %v, want %s", value, got, err, want)
+		}
 	}
 }
 

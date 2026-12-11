@@ -84,6 +84,7 @@ const (
 	// Impala is Apache Impala, which serves HiveServer2's protocol and has
 	// a catalog of its own. See D145.
 	Impala   Dialect = "impala"
+	Kingbase Dialect = "kingbase"
 	InfluxDB Dialect = "influxdb"
 	InfluxQL Dialect = "influxql"
 	// LibSQL is libSQL, the fork of SQLite by Turso, which sqld serves

@@ -600,3 +600,35 @@ func TestShareRegistersTheSameBinding(t *testing.T) {
 	}()
 	twinQuery.Share(twinDialect, twinDialect)
 }
+
+func TestAdaptLeavesTheSourceUnchanged(t *testing.T) {
+	t.Parallel()
+	q := &Query[string]{name: "adapt", bindings: make(map[Dialect]*Binding[string])}
+	source := &Binding[string]{
+		Stmt:     Stmt{{{Query: "SELECT old", Min: V(1)}, {Query: "SELECT old2", Min: V(2)}}},
+		Variants: []Variant{{Param: "detail", Stmt: Stmt{{{Query: "SELECT old3"}}}}},
+	}
+	q.Register(twinDialect, source)
+	if !q.Adapt(twinDialect, shareDialect, func(s string) string { return strings.ReplaceAll(s, "old", "new") }) {
+		t.Fatal("binding not adapted")
+	}
+	got := q.binding(shareDialect)
+	if got.Stmt[0][0].Query != "SELECT new" || got.Stmt[0][1].Query != "SELECT new2" || got.Variants[0].Stmt[0][0].Query != "SELECT new3" {
+		t.Fatalf("wrong rewrite: %#v", got)
+	}
+	if source.Stmt[0][0].Query != "SELECT old" || source.Variants[0].Stmt[0][0].Query != "SELECT old3" {
+		t.Fatal("the source changed")
+	}
+	if got.Stmt[0][1].Min.Compare(V(2)) != 0 {
+		t.Fatal("the version gate changed")
+	}
+	if q.Adapt(Dialect("missing"), shareDialect, func(s string) string { return s }) {
+		t.Fatal("a missing binding was adapted")
+	}
+	defer func() {
+		if recover() == nil {
+			t.Fatal("duplicate binding did not panic")
+		}
+	}()
+	q.Adapt(twinDialect, shareDialect, func(s string) string { return s })
+}

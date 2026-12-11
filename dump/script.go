@@ -392,7 +392,7 @@ func (g *generator) column(c Column) Column {
 	if c.Identity != "" {
 		c.Identity = "by default"
 	}
-	if g.source == dbmeta.PostgreSQL && c.Default != nil && isNextval(*c.Default) && c.Identity == "" {
+	if postgresCatalog(g.source) && c.Default != nil && isNextval(*c.Default) && c.Identity == "" {
 		c.Identity, c.Default = "by default", nil
 	}
 	switch {

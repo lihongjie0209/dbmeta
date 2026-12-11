@@ -115,9 +115,12 @@ require (
 	google.golang.org/grpc v1.85.0 // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
 	howett.net/plist v1.0.1 // indirect
+	kingbase.com/gokb v0.0.0
 	modernc.org/libc v1.79.0 // indirect
 	modernc.org/mathutil v1.7.1 // indirect
 	modernc.org/memory v1.12.1 // indirect
 )
 
 replace github.com/xo/dbmeta => ../
+
+replace kingbase.com/gokb => github.com/lihongjie0209/kbsync/third_party/kingbase.com/gokb v0.0.0-20260915025244-97b55683bc24
