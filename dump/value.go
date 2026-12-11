@@ -150,7 +150,7 @@ func convert(v any, to Type, lists bool) (any, error) {
 	// An array of PostgreSQL arrives as the text {a,"b c"}. A target that reads an array
 	// as a list reads it as [a, "b c"]. Any other target reads the text as it is.
 	if lists && to.Kind == Array {
-		if text, ok := v.(string); ok && strings.HasPrefix(strings.TrimSpace(text), "{") {
+		if text, ok := valueText(v); ok && strings.HasPrefix(strings.TrimSpace(text), "{") {
 			if list, ok := arrayList(text); ok {
 				return list, nil
 			}
