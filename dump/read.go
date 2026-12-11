@@ -298,7 +298,7 @@ func (r *reader) read(ctx context.Context, snap *Snapshot) error {
 			if r.m.Dialect() == dbmeta.MySQL {
 				tb.Engine, tb.Collation, tb.Options = text(t.AccessMethod), text(t.Collation), text(t.Options)
 			}
-			if r.m.Dialect() == dbmeta.PostgreSQL {
+			if postgresCatalog(r.m.Dialect()) {
 				tb.RowSecurity = t.RowSecurity.Valid && t.RowSecurity.V
 			}
 			if r.m.Dialect() == dbmeta.Oracle {
@@ -433,7 +433,7 @@ func (r *reader) readPartitions(ctx context.Context, a dbmeta.Args, kept map[tab
 	if d == dbmeta.SQLServer {
 		return r.readPartitionSchemes(ctx, a, kept)
 	}
-	if d != dbmeta.PostgreSQL && d != dbmeta.MySQL && d != dbmeta.Oracle {
+	if !postgresCatalog(d) && d != dbmeta.MySQL && d != dbmeta.Oracle {
 		return nil
 	}
 	parents, err := collect(dbmeta.PartitionedTables.Each(ctx, r.m, r.db, a))
@@ -449,7 +449,7 @@ func (r *reader) readPartitions(ctx context.Context, a dbmeta.Args, kept map[tab
 		if !ok || p.Type == "partitioned index" {
 			continue
 		}
-		if d == dbmeta.PostgreSQL {
+		if postgresCatalog(d) {
 			// pg_get_partkeydef writes the strategy and then the key in brackets.
 			strategy, key, _ := strings.Cut(strings.TrimSpace(p.Expression), " ")
 			t.Partitioning = &Partitioning{Strategy: strings.ToLower(strategy), Expression: unbracket(key)}
@@ -512,7 +512,7 @@ func (r *reader) readPartitions(ctx context.Context, a dbmeta.Args, kept map[tab
 		}
 	}
 	for _, p := range parts {
-		if d == dbmeta.PostgreSQL {
+		if postgresCatalog(d) {
 			child, ok := kept[tableKey{p.PartitionSchema, p.Partition}]
 			if _, parentKept := kept[tableKey{p.Schema, p.Table}]; ok && parentKept {
 				child.PartitionOf = &PartitionOf{Schema: p.Schema, Table: p.Table, Bound: partitionBound(p)}
@@ -986,9 +986,9 @@ func (r *reader) readObjects(ctx context.Context, a dbmeta.Args, schemas map[str
 		k := tableKey{l.Schema, l.Enum}
 		byEnum[k] = append(byEnum[k], l.Label)
 	}
-	// Only PostgreSQL has a domain or a composite type that a script can make
-	// again. Another product that names such a type is read as before.
-	own := r.m.Dialect() == dbmeta.PostgreSQL
+	// PostgreSQL and Kingbase expose domains and composite types that this
+	// style can create again. Other products retain their existing path.
+	own := postgresCatalog(r.m.Dialect())
 	// An alias type of SQL Server is a domain with no default and no check.
 	aliases := own || r.m.Dialect() == dbmeta.SQLServer
 	var doms []dbmeta.Domain
@@ -1173,7 +1173,7 @@ func (r *reader) readObjects(ctx context.Context, a dbmeta.Args, schemas map[str
 		// A function in the language internal is one that the server made, such as
 		// the constructor of a range type or of its multirange. The type makes it
 		// again, and a script that writes it names a type that is not there yet.
-		if f.Language == "internal" && r.m.Dialect() == dbmeta.PostgreSQL {
+		if f.Language == "internal" && postgresCatalog(r.m.Dialect()) {
 			continue
 		}
 		if s, ok := schemas[f.Schema]; ok && !f.Extension.Valid {
@@ -1236,6 +1236,11 @@ func (r *reader) readUnwritten(ctx context.Context, a dbmeta.Args, kept map[tabl
 			return err
 		}
 		for _, e := range rows {
+			// Kingbase creates its audit triggers in every database. Their
+			// functions live in the system schema and must not be created again.
+			if r.m.Dialect() == dbmeta.Kingbase && strings.HasPrefix(e.Function, "sysaudit.") {
+				continue
+			}
 			// A trigger of a schema is in the dump of that schema. A trigger of the database
 			// is in the dump of the whole database, and a dump of some schemas leaves it out.
 			if r.m.Dialect() == dbmeta.Oracle {
@@ -1257,7 +1262,7 @@ func (r *reader) readUnwritten(ctx context.Context, a dbmeta.Args, kept map[tabl
 			snap.EventTriggers = append(snap.EventTriggers, d)
 		}
 	}
-	if dbmeta.Aggregates.Support(r.m) == dbmeta.Supported && r.m.Dialect() == dbmeta.PostgreSQL {
+	if dbmeta.Aggregates.Support(r.m) == dbmeta.Supported && postgresCatalog(r.m.Dialect()) {
 		rows, err := collect(dbmeta.Aggregates.Each(ctx, r.m, r.db, a))
 		if err != nil {
 			return fmt.Errorf("reading aggregates: %w", err)
@@ -1292,7 +1297,7 @@ func (r *reader) readUnwritten(ctx context.Context, a dbmeta.Args, kept map[tabl
 				continue
 			}
 			t, ok := kept[tableKey{p.Schema, p.Table}]
-			if !ok || (r.m.Dialect() != dbmeta.PostgreSQL && r.m.Dialect() != dbmeta.SQLServer) {
+			if !ok || (!postgresCatalog(r.m.Dialect()) && r.m.Dialect() != dbmeta.SQLServer) {
 				r.skipped = append(r.skipped, Skipped{Schema: p.Schema, Name: p.Table + "." + p.Name, Kind: "policy",
 					Reason: "the dump does not write a row level security policy"})
 				continue
@@ -1326,9 +1331,9 @@ func (r *reader) readUnwritten(ctx context.Context, a dbmeta.Args, kept map[tabl
 // readExtensions lists the installed extensions that live in a schema of the
 // filter. The language that every database has is left out.
 func (r *reader) readExtensions(ctx context.Context, snap *Snapshot) error {
-	// Only PostgreSQL installs an extension with a statement. DuckDB lists the ones
+	// PostgreSQL and Kingbase install extensions with a statement. DuckDB lists the ones
 	// that it loads for itself, and they are not part of a schema.
-	if r.m.Dialect() != dbmeta.PostgreSQL {
+	if !postgresCatalog(r.m.Dialect()) {
 		return nil
 	}
 	exts, err := collect(dbmeta.Extensions.Each(ctx, r.m, r.db, dbmeta.Args{}))
@@ -1614,7 +1619,7 @@ func (r *reader) readGrants(ctx context.Context, a dbmeta.Args, snap *Snapshot) 
 			cmp.Compare(x.Arguments, y.Arguments), cmp.Compare(x.Grantee, y.Grantee), cmp.Compare(x.Column, y.Column),
 			cmp.Compare(x.Privilege, y.Privilege))
 	})
-	if r.m.Dialect() == dbmeta.PostgreSQL || r.m.Dialect() == dbmeta.SQLServer {
+	if postgresCatalog(r.m.Dialect()) || r.m.Dialect() == dbmeta.SQLServer {
 		return r.readRoles(ctx, snap, named)
 	}
 	return nil
@@ -1697,4 +1702,10 @@ func stripCasts(expr, dataType string) string {
 		}
 		expr = inner
 	}
+}
+
+// postgresCatalog names the products whose catalog and DDL use the
+// PostgreSQL forms handled here. Kingbase is measured in PostgreSQL SQL mode.
+func postgresCatalog(d dbmeta.Dialect) bool {
+	return d == dbmeta.PostgreSQL || d == dbmeta.Kingbase
 }

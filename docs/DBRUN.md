@@ -780,6 +780,15 @@ emulator, and the emulators of the other three.
 Do not put a connection string in a file in this repository, and do not paste
 one into a command that others can see.
 
+## Kingbase test image
+
+The Kingbase V8 entry uses the supplied image, pinned by digest. It creates
+system with the shared test password in the database test. It selects
+PostgreSQL SQL mode and case sensitive names. The native client is ksql and
+reads its password from KINGBASE_PASSWORD. The ordinary login dbmeta_user
+can read the public schema and cannot create objects there. V9 is not measured
+yet.
+
 ## Environment variables
 
 | Variable | What it does |

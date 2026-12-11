@@ -110,6 +110,7 @@ type conformTarget struct {
 
 func conformTargets() []conformTarget {
 	return []conformTarget{
+		{name: "kingbase", dialect: dbmeta.Kingbase, open: openKingbase, schema: "dbmeta_fixture", build: setupKingbase},
 		{
 			name: "postgres", dialect: dbmeta.PostgreSQL,
 			open: open, schema: pgfixture.Everything.Schema, build: setup,

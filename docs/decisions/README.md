@@ -332,3 +332,4 @@ file.
 | [D311](D311-the-model-quotes-a-string-and-a-name.md) | The model quotes a string and a name | Amends D127 |
 | [D312](D312-the-dialect-splits-a-qualified-name.md) | The dialect splits a qualified name | Amends D143 |
 | [D313](D313-postgresql-quoting-needs-no-session.md) | PostgreSQL quoting needs no session | Amends D56 |
+| [D314](D314-kingbase-reads-the-compatible-catalog-with-its-native-driver.md) | Kingbase reads the compatible catalog with its native driver | Proposed |

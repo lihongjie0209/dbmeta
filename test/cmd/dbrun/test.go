@@ -46,6 +46,7 @@ import (
 	_ "github.com/xo/dbimp/trino"
 	_ "github.com/xo/oracle"
 	_ "github.com/ydb-platform/ydb-go-sdk/v3"
+	_ "kingbase.com/gokb"
 
 	"github.com/xo/dbmeta"
 	_ "github.com/xo/dbmeta/all"
@@ -59,6 +60,7 @@ import (
 // there is no connection for dbrun to make: their tests open their own file.
 var drivers = map[dbmeta.Dialect]string{
 	dbmeta.PostgreSQL: "pgx",
+	dbmeta.Kingbase:   "kingbase",
 	// cockroachdb:// opens pgx, as dburl v0.35.0 says.
 	dbmeta.CockroachDB: "pgx",
 	// cratedb:// opens pgx too.

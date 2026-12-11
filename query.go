@@ -384,6 +384,42 @@ func (q *Query[T]) Share(from, to Dialect) bool {
 	return true
 }
 
+// Adapt registers a copy of the binding from for to and rewrites each SQL
+// fragment with rewrite. Version gates, fields, parameters and the scanner
+// stay the same. It reports false when from has no binding, and panics when
+// to already has one. The source binding and its statements stay unchanged.
+// A model uses it when a catalog needs a small SQL change rather than a new
+// scanner or a different set of result columns.
+func (q *Query[T]) Adapt(from, to Dialect, rewrite func(string) string) bool {
+	q.mu.Lock()
+	defer q.mu.Unlock()
+	b, ok := q.bindings[from]
+	if !ok {
+		return false
+	}
+	if _, dup := q.bindings[to]; dup {
+		panic("dbmeta: query " + q.name + " registered twice for dialect " + string(to))
+	}
+	transform := func(stmt Stmt) Stmt {
+		out := make(Stmt, len(stmt))
+		for i, choice := range stmt {
+			out[i] = slices.Clone(choice)
+			for j := range out[i] {
+				out[i][j].Query = rewrite(out[i][j].Query)
+			}
+		}
+		return out
+	}
+	adapted := *b
+	adapted.Stmt = transform(b.Stmt)
+	adapted.Variants = slices.Clone(b.Variants)
+	for i := range adapted.Variants {
+		adapted.Variants[i].Stmt = transform(b.Variants[i].Stmt)
+	}
+	q.bindings[to] = &adapted
+	return true
+}
+
 // Support says whether this query can be asked of m.
 type Support int
 

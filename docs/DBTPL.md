@@ -62,6 +62,7 @@ than from memory.
 | Database | Of the nine | What is missing, and why |
 | --- | --- | --- |
 | PostgreSQL | 9 | nothing |
+| KingbaseES | 9 | nothing. The native driver reads the catalog compatibility views |
 | MariaDB and MySQL | 9 | nothing |
 | SQL Server | 9 | nothing |
 | Oracle | 9 | nothing |
@@ -132,6 +133,7 @@ dialect is added.
 | Database | `dbtpl` supports it today | Can generate from `dbmeta` |
 | --- | --- | --- |
 | PostgreSQL | yes | yes, all nine |
+| KingbaseES | yes | The model provides tables, columns, keys, indexes and routine parameters. The dbtpl binary is not tested here |
 | MySQL and MariaDB | yes | yes, all nine |
 | SQL Server | yes | yes, all nine |
 | Oracle | yes | yes, all nine |

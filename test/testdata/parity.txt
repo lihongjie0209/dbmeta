@@ -280,6 +280,21 @@ privileges refused: running SHOW USERS: influxdb: status 403: error authorizing 
 roles refused: running SHOW USERS: influxdb: status 403: error authorizing query: dbmeta_user not authorized to execute statement 'SHOW USERS', requires admin privilege
 settings refused: running SHOW DIAGNOSTICS: influxdb: status 403: error authorizing query: dbmeta_user not authorized to execute statement 'SHOW DIAGNOSTICS', requires admin privilege
 
+[kingbase/same/grantee]
+current_user the same rows with different values
+sequences the same rows with different values
+settings fewer rows than the administrator
+subscription_connections refused: kb: permission denied for view pg_subscription
+subscriptions refused: kb: permission denied for view pg_subscription
+tablespaces refused: kb: permission denied for tablespace sys_global
+
+[kingbase/same/owner]
+current_user the same rows with different values
+settings fewer rows than the administrator
+subscription_connections refused: kb: permission denied for view pg_subscription
+subscriptions refused: kb: permission denied for view pg_subscription
+tablespaces refused: kb: permission denied for tablespace sys_global
+
 [libsql/same/user]
 
 [mariadb/same/grantee]

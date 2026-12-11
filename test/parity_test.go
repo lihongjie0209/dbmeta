@@ -166,6 +166,14 @@ type parityPrincipal struct {
 func parityTargets() []parityTarget {
 	return []parityTarget{
 		{
+			dialect: dbmeta.Kingbase, driver: "kingbase", env: "DBMETA_KINGBASE",
+			open: openKingbase, build: setupKingbase, schema: "dbmeta_fixture",
+			scenes: []parityScene{{name: "same", principals: []parityPrincipal{
+				{name: "owner", make: makePostgresOwner},
+				{name: "grantee", make: makePostgresGrantee},
+			}}},
+		},
+		{
 			dialect: dbmeta.PostgreSQL, driver: "pgx", env: "DBMETA_POSTGRES",
 			open: open, build: setup, schema: pgfixture.Everything.Schema,
 			scenes: []parityScene{{
