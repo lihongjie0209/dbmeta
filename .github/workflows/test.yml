@@ -98,7 +98,7 @@ jobs:
 
       - name: Check formatting
         run: |
-          out=$(git ls-files -z '*.go' | xargs -0 gofmt -l)
+          out=$(git ls-files -z '*.go' ':!:third_party/dm/**' | xargs -0 gofmt -l)
           if [ -n "$out" ]; then
             echo "these files are not formatted:"
             echo "$out"

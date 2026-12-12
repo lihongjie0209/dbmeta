@@ -14,8 +14,8 @@ product or a virtual machine to what `dbrun` can start, read
 D119, D120, D122 and D269.
 
 From the repository root, run `./test/scripts/prepare-dameng.sh` once before
-using the test module. It prepares the pinned official native driver in
-`test/.drivers/dm`. The source stays outside Git. CI prepares the same source.
+using the test module. It checks the pinned official source in
+`third_party/dm`. CI uses that vendored source without downloading the driver.
 
 Run every command from the `test` directory of a dbmeta checkout:
 

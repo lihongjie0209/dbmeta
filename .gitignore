@@ -26,5 +26,3 @@ state/
 # See D89.
 .claude/settings.local.json
 
-# The native driver source is prepared from a pinned vendor archive.
-/test/.drivers/

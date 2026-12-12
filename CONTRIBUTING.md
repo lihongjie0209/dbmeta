@@ -23,12 +23,12 @@ of `docs/PLAN.md`. Ask the maintainers.
 
 The test module uses the official native Dameng driver. From the repository
 root, run `./test/scripts/prepare-dameng.sh` before using that module. The
-script downloads the pinned vendor source, checks its hashes and stores it
-in `test/.drivers/dm`. That directory stays outside Git. CI runs the same
-preparation before it lints or compiles the test module.
+script checks the vendored source in `third_party/dm` without downloading or
+changing files. CI performs the same check before it lints or compiles the
+test module.
 
 ```bash
-git ls-files -z '*.go' | xargs -0 gofmt -l
+git ls-files -z '*.go' ':!:third_party/dm/**' | xargs -0 gofmt -l
 go vet ./... && go build ./... && go test -race -count=2 ./...
 golangci-lint run ./... && (cd test && golangci-lint run ./...)
 ```

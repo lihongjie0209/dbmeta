@@ -129,4 +129,4 @@ require (
 	modernc.org/memory v1.12.1 // indirect
 )
 
-replace dm => ./.drivers/dm
+replace dm => ../third_party/dm

@@ -7,3 +7,6 @@
 # that dbrun embeds go to a Windows machine, and every Windows machine here
 # was provisioned with them as LF, so LF is the tested form. See D89.
 * text=auto eol=lf
+
+# Preserve the pinned vendor source bytes.
+/third_party/dm/** -text linguist-vendored=true
