@@ -32,6 +32,7 @@ rather than reading one.
 | Model | Answers | Of | Tested against |
 | --- | --- | --- | --- |
 | `models/postgres` | 69 | 80 | PostgreSQL 9.6 through 19 |
+| `models/dameng` | 34 | 80 | Official DM8 image, revision 270902, Verified through the native driver |
 | `models/kingbase` | 69 | 80 | KingbaseES V008R006C009B0014, Verified on the supplied V8 image in PostgreSQL SQL mode. V9 is unmeasured |
 | `models/mysql` | 33 on MariaDB, 31 on MySQL | 80 | MariaDB 10.6 to 13.0, MySQL 8.4 to 26.7 |
 | `models/sqlite3` | 15 | 80 | both drivers: mattn/go-sqlite3 and modernc.org/sqlite |
@@ -7518,3 +7519,37 @@ The privilege parity recording reports fewer settings for an ordinary user.
 The server refuses its subscription catalog and the size of sys_global to
 that user. A grantee cannot read the last value of an owned sequence. The
 conformance fixture reports the same core keys and columns as PostgreSQL.
+
+
+## Dameng
+
+The Verified baseline is dameng-8 from the official download page. The image
+reports DM Database Server 64 V8 and revision 270902. The native Go driver
+reads every query. Its connection protocol does not use Oracle or PostgreSQL.
+
+The model reads the Oracle compatible ALL_ dictionary views and the native
+schema and identity catalogs. Public VSYSOBJECTS and VSYSCOLUMNS keep those
+reads available to an ordinary login. The model keeps identity seeds and
+increments, and a native dump leaves reserved generated constraint names
+for the server to assign. Empty text differs from NULL in the native SQL
+mode, so filters accept the empty pattern explicitly. The queries for schemas,
+tables, columns, types, materialized views, databases, tablespaces and principals
+read the native catalog shape. Privileges use OWNER where Oracle uses
+TABLE_SCHEMA. Oracle version gates do not claim support for a DM release.
+
+The model does not register queries whose sources are absent on this baseline:
+ALL_COLL_TYPES, ALL_OPERATORS, ALL_EXTERNAL_TABLES, ALL_MVIEW_LOGS,
+ALL_SUBPARTITION_TEMPLATES and ALL_STAT_EXTENSIONS. Type attributes contain incomplete rows for built in objects and need a
+separate scanner. They are not registered yet. Other releases are unmeasured.
+
+The native identity functions accept quoted names with spaces and dots. An
+embedded quote needs an unquoted argument. A name with both a dot and an
+embedded quote cannot be represented in that function grammar. Its identity
+seed and increment remain NULL, and a native dump refuses its table definition
+rather than changing those values. Metadata queries still return the column.
+
+The native ALL_SOURCE view keeps a complete CREATE statement in each row and
+has no line number. Source returns that statement as one logical line after
+the leading CREATE OR REPLACE. It maps TRIG to trigger. Functions returns the
+complete definition for the source display command. Native dumps use the same
+source to write functions, procedures and triggers.

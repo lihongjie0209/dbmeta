@@ -449,6 +449,11 @@ func (g *generator) createTable(schema string, t Table) (string, error) {
 		}
 	}
 	for _, c := range t.Columns {
+		if !g.cross && g.style.RefuseColumn != nil {
+			if why := g.style.RefuseColumn(c); why != "" {
+				return "", fmt.Errorf("the column %s.%s.%s: %s: %w", schema, t.Name, c.Name, why, ErrNoEquivalent)
+			}
+		}
 		cp, ok := g.plan[schema+"."+t.Name+"."+c.Name]
 		if !ok {
 			return "", fmt.Errorf("the column %s.%s.%s has no plan: %w", schema, t.Name, c.Name, ErrNoEquivalent)
@@ -582,12 +587,16 @@ func (g *generator) constraintSQL(schema string, t Table, c Constraint) (string,
 	if body == "" {
 		return "", false
 	}
+	name := c.Name
+	if g.style.ConstraintName != nil {
+		name = g.style.ConstraintName(name)
+	}
 	// MySQL names every primary key PRIMARY, which is not a name that a person gave.
-	if g.style.AnonymousConstraints || c.Name == "" || (c.Kind == "primary key" && c.Name == "PRIMARY") ||
+	if g.style.AnonymousConstraints || name == "" || (c.Kind == "primary key" && c.Name == "PRIMARY") ||
 		(g.cross && g.sourceNamesAreMadeUp()) {
 		return body, true
 	}
-	return "CONSTRAINT " + q(c.Name) + " " + body, true
+	return "CONSTRAINT " + q(name) + " " + body, true
 }
 
 // sourceNamesAreMadeUp reports whether the source keeps no name that a person

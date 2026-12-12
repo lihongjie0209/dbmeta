@@ -165,6 +165,7 @@ call and filter in the loop.
 | ---------- | ------------------ | ------- | ----------- |
 | PostgreSQL | native             | 69      | Complete    |
 | KingbaseES | native | 69 | V8 verified |
+| Dameng | native | 34 | DM8 revision 270902 verified |
 | any with an information_schema | shared | 12 | Ready to build on |
 | MariaDB    | native             | 33      | Complete    |
 | MySQL      | native             | 31      | Complete    |

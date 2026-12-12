@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"database/sql"
+	_ "dm"
 	"errors"
 	"fmt"
 	"os"
@@ -59,6 +60,7 @@ import (
 // SQLite and DuckDB are not here. They are a library rather than a server, so
 // there is no connection for dbrun to make: their tests open their own file.
 var drivers = map[dbmeta.Dialect]string{
+	dbmeta.Dameng:     "dm",
 	dbmeta.PostgreSQL: "pgx",
 	dbmeta.Kingbase:   "kingbase",
 	// cockroachdb:// opens pgx, as dburl v0.35.0 says.

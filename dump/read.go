@@ -666,7 +666,7 @@ func (r *reader) column(c dbmeta.Column) (Column, error) {
 	}
 	col := Column{
 		Name: c.Name, Type: typ, Nullable: c.Nullable,
-		Identity: text(c.Identity), Generated: text(c.Generated),
+		Identity: text(c.Identity), IdentityStart: text(c.IdentityStart), IdentityIncrement: text(c.IdentityIncrement), Generated: text(c.Generated),
 		Collation: text(c.Collation), Comment: text(c.Comment),
 		DefaultLiteral: c.DefaultIsLiteral.Valid && c.DefaultIsLiteral.V,
 		Invisible:      c.Invisible.Valid && c.Invisible.V, Storage: text(c.NestedStorage),

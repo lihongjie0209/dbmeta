@@ -64,6 +64,7 @@ const (
 	CSVQ       Dialect = "csvq"
 	Databricks Dialect = "databricks"
 	Databend   Dialect = "databend"
+	Dameng     Dialect = "dm"
 	// Drill is Apache Drill, which dbimp's drill driver reaches on the REST
 	// interface of a Drillbit. See D178.
 	Drill Dialect = "drill"

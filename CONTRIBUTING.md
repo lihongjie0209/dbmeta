@@ -21,12 +21,19 @@ of `docs/PLAN.md`. Ask the maintainers.
 
 ## Before you send a change
 
+The test module uses the official native Dameng driver. From the repository
+root, run `./test/scripts/prepare-dameng.sh` before using that module. The
+script downloads the pinned vendor source, checks its hashes and stores it
+in `test/.drivers/dm`. That directory stays outside Git. CI runs the same
+preparation before it lints or compiles the test module.
+
 ```bash
-gofmt -l . && go vet ./... && go build ./... && go test -race -count=2 ./...
+git ls-files -z '*.go' | xargs -0 gofmt -l
+go vet ./... && go build ./... && go test -race -count=2 ./...
 golangci-lint run ./... && (cd test && golangci-lint run ./...)
 ```
 
-`gofmt -l .` must print nothing. Run the tests with `-count=2`, because that is
+The formatting command must print nothing. Run the tests with `-count=2`, because that is
 what CI runs and a weaker command has let failures through twice.
 
 The `test` directory is a separate module and `./...` does not reach it. It

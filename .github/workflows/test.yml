@@ -70,6 +70,9 @@ jobs:
           go-version-file: go.mod
           check-latest: true
 
+      - name: Prepare the native Dameng driver
+        run: ./test/scripts/prepare-dameng.sh
+
       - name: Lint
         # Pinned. The configuration is `default: all`, so an unpinned upgrade
         # enables a new linter and fails a build that changed nothing.
@@ -95,7 +98,7 @@ jobs:
 
       - name: Check formatting
         run: |
-          out=$(gofmt -l .)
+          out=$(git ls-files -z '*.go' | xargs -0 gofmt -l)
           if [ -n "$out" ]; then
             echo "these files are not formatted:"
             echo "$out"
@@ -154,6 +157,9 @@ jobs:
           cache-dependency-path: |
             go.sum
             test/go.sum
+
+      - name: Prepare the native Dameng driver
+        run: ./test/scripts/prepare-dameng.sh
 
       # Compiled once here and run by every job in the matrices below.
       #
@@ -319,6 +325,9 @@ jobs:
         with:
           go-version-file: go.mod
           check-latest: true
+
+      - name: Prepare the native Dameng driver
+        run: ./test/scripts/prepare-dameng.sh
 
       - name: Compare the two products
         working-directory: test

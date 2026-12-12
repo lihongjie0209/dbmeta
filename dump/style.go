@@ -58,6 +58,9 @@ type Style struct {
 	// Column writes one column of a CREATE TABLE. It is nil for the generic form,
 	// which writes the name, the type, the default and NOT NULL.
 	Column func(c Column, typeSQL string, q func(string) string, literal func(string) string) string
+	// RefuseColumn returns why a native table definition cannot preserve a column.
+	// It is checked only when the source and target dialects are the same.
+	RefuseColumn func(c Column) string
 	// InlineConstraints says that unique keys, checks and foreign keys go inside
 	// the CREATE TABLE, because the product cannot add them to a table that
 	// exists. The tables are then written so that a foreign key finds its table,
@@ -233,6 +236,9 @@ type Style struct {
 	// AnonymousConstraints says that a constraint is written with no name, because
 	// the product keeps no name that a person gave it, and the model makes one up.
 	AnonymousConstraints bool
+	// ConstraintName changes a constraint name for the target. An empty result
+	// writes the constraint without a name. It is nil when names stay unchanged.
+	ConstraintName func(name string) string
 	// RefuseConstraint returns the reason that the product cannot hold a constraint
 	// of a table, or the empty string when it can. A constraint that it refuses is
 	// not written, and the script says why, so that the client can warn. SingleStore

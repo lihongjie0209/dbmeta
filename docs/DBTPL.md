@@ -63,6 +63,7 @@ than from memory.
 | --- | --- | --- |
 | PostgreSQL | 9 | nothing |
 | KingbaseES | 9 | nothing. The native driver reads the catalog compatibility views |
+| Dameng | 9 | The native driver reads tables, columns, keys, indexes and routine parameters |
 | MariaDB and MySQL | 9 | nothing |
 | SQL Server | 9 | nothing |
 | Oracle | 9 | nothing |
@@ -134,6 +135,7 @@ dialect is added.
 | --- | --- | --- |
 | PostgreSQL | yes | yes, all nine |
 | KingbaseES | yes | The model provides tables, columns, keys, indexes and routine parameters. The dbtpl binary is not tested here |
+| Dameng | no | The model provides all nine reads. The dbtpl binary has no native DM driver and is not tested here |
 | MySQL and MariaDB | yes | yes, all nine |
 | SQL Server | yes | yes, all nine |
 | Oracle | yes | yes, all nine |

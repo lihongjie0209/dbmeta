@@ -136,6 +136,10 @@ type Column struct {
 	// PostgreSQL gained it in release 11, so an older server reports it absent
 	// under the padding rule, and [Field.Present] says which is which.
 	Identity sql.Null[string]
+	// IdentityStart and IdentityIncrement are the seed and step of an identity column.
+	// A model leaves them absent when its catalog does not report them.
+	IdentityStart     sql.Null[string]
+	IdentityIncrement sql.Null[string]
 	// Generated is the generated kind, empty when the column is not
 	// generated. PostgreSQL gained it in release 12.
 	Generated sql.Null[string]

@@ -49,6 +49,7 @@ func answers(t *testing.T) map[string]int {
 	}{
 		{name: "postgres", dialect: dbmeta.PostgreSQL},
 		{name: "kingbase", dialect: dbmeta.Kingbase},
+		{name: "dameng", dialect: dbmeta.Dameng},
 		{name: "mariadb", dialect: dbmeta.MySQL, key: "mariadb"},
 		{name: "mysql", dialect: dbmeta.MySQL, key: "mysql"},
 		{name: "sqlite3", dialect: dbmeta.SQLite3},
@@ -124,6 +125,7 @@ func answers(t *testing.T) map[string]int {
 // displayNames maps the word a document writes to the model that answers.
 var displayNames = map[string]string{
 	"KingbaseES": "kingbase",
+	"Dameng":     "dameng",
 	"PostgreSQL": "postgres", "MariaDB": "mariadb", "MySQL": "mysql",
 	"SQLite3": "sqlite3", "SQLite": "sqlite3", "DuckDB": "duckdb",
 	"SQL Server": "sqlserver", "Oracle": "oracle", "Cassandra": "cassandra",
@@ -301,7 +303,7 @@ func TestEveryModelIsInTheVersionTable(t *testing.T) {
 	for name := range answers(t) {
 		// mariadb and mysql are one model and share a row.
 		product := map[string]string{
-			"kingbase": "KingbaseES", "postgres": "PostgreSQL", "mariadb": "MariaDB", "mysql": "MySQL",
+			"dameng": "Dameng", "kingbase": "KingbaseES", "postgres": "PostgreSQL", "mariadb": "MariaDB", "mysql": "MySQL",
 			"sqlite3": "SQLite", "duckdb": "DuckDB", "sqlserver": "SQL Server",
 			"oracle": "Oracle", "cassandra": "Cassandra",
 			"clickhouse": "ClickHouse", "trino": "Trino", "presto": "Presto",
@@ -354,7 +356,7 @@ func TestEveryModelSaysWhetherDbtplCanUseIt(t *testing.T) {
 	table, _, _ = strings.Cut(table, "\n## ")
 	for name := range answers(t) {
 		product := map[string]string{
-			"kingbase": "KingbaseES", "postgres": "PostgreSQL", "mariadb": "MySQL and MariaDB",
+			"dameng": "Dameng", "kingbase": "KingbaseES", "postgres": "PostgreSQL", "mariadb": "MySQL and MariaDB",
 			"mysql": "MySQL and MariaDB", "sqlite3": "SQLite", "duckdb": "DuckDB",
 			"sqlserver": "SQL Server", "oracle": "Oracle", "cassandra": "Cassandra",
 			"clickhouse": "ClickHouse", "trino": "Trino", "presto": "Presto",

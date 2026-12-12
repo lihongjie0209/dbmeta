@@ -85,6 +85,7 @@ linters:
           list-mode: strict
           allow:
             - $gostd
+            - dm
             - kingbase.com/gokb
             - github.com/xo/dbmeta
             - github.com/go-sql-driver/mysql

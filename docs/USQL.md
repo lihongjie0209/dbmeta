@@ -372,6 +372,7 @@ a case where `usql` has no answer at all.
 | Product | dbmeta runs | usql runs | |
 | --- | --- | --- | --- |
 | PostgreSQL | `SHOW server_version` | the same | same |
+| Dameng | `SELECT BANNER, ID_CODE() FROM V$VERSION WHERE ROWNUM = 1` | usql reads this model | Same native driver and query |
 | KingbaseES | `SELECT version(), current_setting('server_version')` | usql reads this model | The vendor banner is V008R006C009B0014. The catalog version is 12.1. The native gokb driver reads both |
 | SQLite | `SELECT sqlite_version()` | the same | same |
 | ArangoDB | `RETURN VERSION()` | the same, in the `Version` of usql's arangodb driver, through dbimp's driver | the same statement, and both print the word ArangoDB before the release. dbmeta's was measured on 3.12.12 on 2026-10-01, and usql's was read from its source |

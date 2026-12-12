@@ -14,7 +14,7 @@ import (
 // the reason written in its client. See D236.
 var argvPassword = []string{
 	"oracle", "cassandra", "scylla", "mongodb", "hana", "arangodb", "rqlite",
-	"couchbase", "ksqldb", "exasol",
+	"couchbase", "ksqldb", "exasol", "dameng",
 }
 
 // TestEveryServerNamesAClientOrSaysWhy holds D236. A product either names the

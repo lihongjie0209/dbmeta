@@ -55,7 +55,7 @@ var examplesFixture = struct {
 // that ignores the one error, ORA-00942, and works on every release.
 func examplesDrop(d dbmeta.Dialect) ([]string, bool) {
 	switch d {
-	case dbmeta.PostgreSQL, dbmeta.Kingbase, dbmeta.MySQL, dbmeta.SQLServer, dbmeta.SQLite3, dbmeta.DuckDB:
+	case dbmeta.PostgreSQL, dbmeta.Kingbase, dbmeta.Dameng, dbmeta.MySQL, dbmeta.SQLServer, dbmeta.SQLite3, dbmeta.DuckDB:
 		return []string{"DROP TABLE IF EXISTS books", "DROP TABLE IF EXISTS authors"}, true
 	case dbmeta.Oracle:
 		drop := func(table string) string {

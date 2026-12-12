@@ -11,6 +11,7 @@ import (
 // arguments. The same list is in the container package, and a product that
 // is here and not there, or there and not here, fails one of the two tests.
 var argvPassword = map[string]bool{
+	"dameng": true,
 	"oracle": true, "cassandra": true, "scylla": true, "mongodb": true,
 	"hana": true, "arangodb": true, "rqlite": true, "couchbase": true,
 	"ksqldb": true, "exasol": true,

@@ -13,6 +13,10 @@ product or a virtual machine to what `dbrun` can start, read
 `decisions/`: D68, D69, D75, D82, D86, D97, D98, D105, D108, D115, D116, D117, D118,
 D119, D120, D122 and D269.
 
+From the repository root, run `./test/scripts/prepare-dameng.sh` once before
+using the test module. It prepares the pinned official native driver in
+`test/.drivers/dm`. The source stays outside Git. CI prepares the same source.
+
 Run every command from the `test` directory of a dbmeta checkout:
 
 ```bash
@@ -877,3 +881,15 @@ The maintainers chose on 2026-09-27 to leave these as they are for now (D98):
 - `dsn` prints one scheme for each product.
 - A server cannot be pinned against being stopped for room. Only its owner
   stops it, which covers most of the need.
+
+
+## Dameng test image
+
+The dameng-8 entry uses the official DM8 Docker archive. Download
+https://download.dameng.com/eco/dm8/dm8_20250506_x86_rh6_rq_single.tar and
+import it with docker load before starting the entry. The image name is
+dm8:dm8_20250506_rev270902_x86_rh6_64 and the native client is disql.
+The administrator is SYSDBA and its password is the shared test password.
+The entry uses UTF-8, case sensitive names and the native SQL mode.
+The native driver takes the raw password in its DSN. The public URL escapes
+it for dburl. Both fields refer to the same server.

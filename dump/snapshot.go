@@ -279,6 +279,9 @@ type Column struct {
 	// Identity says how the database numbers the column, such as always, by
 	// default or rowid, and is empty for a column it does not number.
 	Identity string `json:"identity,omitempty"`
+	// IdentityStart and IdentityIncrement preserve a native identity definition.
+	IdentityStart     string `json:"identity_start,omitempty"`
+	IdentityIncrement string `json:"identity_increment,omitempty"`
 	// Generated says that the column is computed, such as stored or virtual.
 	Generated string `json:"generated,omitempty"`
 	Collation string `json:"collation,omitempty"`

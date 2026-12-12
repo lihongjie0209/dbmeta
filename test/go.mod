@@ -2,7 +2,14 @@ module github.com/xo/dbmeta/test
 
 go 1.27.1
 
+replace github.com/xo/dbmeta => ../
+
+replace github.com/xo/dburl => github.com/lihongjie0209/dburl v0.60.1-native.1
+
+replace kingbase.com/gokb => github.com/lihongjie0209/kbsync/third_party/kingbase.com/gokb v0.0.0-20260915025244-97b55683bc24
+
 require (
+	dm v0.0.0
 	github.com/SAP/go-hdb v1.21.0
 	github.com/apache/arrow-go/v18 v18.8.0
 	github.com/duckdb/duckdb-go/v2 v2.20000.0
@@ -21,6 +28,7 @@ require (
 	github.com/xo/oracle v0.3.0
 	github.com/ydb-platform/ydb-go-sdk/v3 v3.156.1
 	gopkg.in/inf.v0 v0.9.1
+	kingbase.com/gokb v0.0.0
 	modernc.org/sqlite v1.61.1
 )
 
@@ -56,6 +64,7 @@ require (
 	github.com/golang-jwt/jwt/v4 v4.5.2 // indirect
 	github.com/golang-sql/civil v0.0.0-20220223132316-b832511892a9 // indirect
 	github.com/golang-sql/sqlexp v0.1.0 // indirect
+	github.com/golang/snappy v0.0.4 // indirect
 	github.com/google/flatbuffers v25.12.19+incompatible // indirect
 	github.com/google/s2a-go v0.1.11 // indirect
 	github.com/google/uuid v1.6.0 // indirect
@@ -115,12 +124,9 @@ require (
 	google.golang.org/grpc v1.85.0 // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
 	howett.net/plist v1.0.1 // indirect
-	kingbase.com/gokb v0.0.0
 	modernc.org/libc v1.79.0 // indirect
 	modernc.org/mathutil v1.7.1 // indirect
 	modernc.org/memory v1.12.1 // indirect
 )
 
-replace github.com/xo/dbmeta => ../
-
-replace kingbase.com/gokb => github.com/lihongjie0209/kbsync/third_party/kingbase.com/gokb v0.0.0-20260915025244-97b55683bc24
+replace dm => ./.drivers/dm

@@ -463,7 +463,7 @@ func All() []Server {
 		CockroachDB, TiDB, MongoDB, Elasticsearch, Dgraph, YDB,
 		Spanner, SpannerEmulator, BigQuery, Virtuoso, Alternator, Vitess, Milvus,
 		OpenSearch, DynamoDB, Cosmos, Stardog, GraphDB, VoltDB,
-		Solr, Drill, Fuseki, PostgREST, KsqlDB, SingleStore, Impala, Kingbase)
+		Solr, Drill, Fuseki, PostgREST, KsqlDB, SingleStore, Impala, Kingbase, Dameng)
 }
 
 // AtTier returns the servers tested at t.
